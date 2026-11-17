@@ -1,0 +1,49 @@
+From 2bf9e378553f72a89c83efa8d810cb81940658e2 Mon Sep 17 00:00:00 2001
+From: Shubham Patel <shubham0x13@gmail.com>
+Date: Tue, 17 Nov 2026 06:15:29 +0000
+Subject: [PATCH] drivers: gpio: gpio_mcux: only enable interrupts on wired
+ ports
+
+A port without its own interrupt line was marked interrupt capable
+whenever the devicetree had any nxp,gpio-cluster node. Its pin
+interrupts could then be configured but never fired.
+
+Mark a port interrupt capable only if it has its own interrupt line or
+its parent is an enabled nxp,gpio-cluster node. KE1xZ, the only current
+cluster user, has every GPIO node in a cluster, so it is unchanged.
+
+Assisted-by: Claude:claude-opus-5.5
+Signed-off-by: Shubham Patel <shubham0x13@gmail.com>
+---
+ drivers/gpio/gpio_mcux.c | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/gpio/gpio_mcux.c b/drivers/gpio/gpio_mcux.c
+index 91d839e3b..d8404d97d 100644
+--- a/drivers/gpio/gpio_mcux.c
++++ b/drivers/gpio/gpio_mcux.c
+@@ -545,6 +545,14 @@ static DEVICE_API(gpio, gpio_mcux_driver_api) = {
+ #endif /* CONFIG_GPIO_GET_DIRECTION */
+ };
+ 
++/*
++ * A port can raise interrupts if it has its own interrupt line, or if it shares one with other
++ * ports through an enabled nxp,gpio-cluster parent node.
++ */
++#define GPIO_MCUX_HAS_IRQ(n)                                                                       \
++	UTIL_OR(DT_INST_IRQ_HAS_IDX(n, 0),                                                         \
++		DT_NODE_HAS_COMPAT_STATUS(DT_INST_PARENT(n), nxp_gpio_cluster, okay))
++
+ #define GPIO_MCUX_IRQ_INIT(n)                                                                      \
+ 	do {                                                                                       \
+ 		IRQ_CONNECT(DT_INST_IRQN(n), DT_INST_IRQ(n, priority), gpio_mcux_port_isr,         \
+@@ -574,8 +582,7 @@ static DEVICE_API(gpio, gpio_mcux_driver_api) = {
+ 	static const struct gpio_mcux_config gpio_mcux_port##n##_config = {                        \
+ 		.common = GPIO_COMMON_CONFIG_FROM_DT_INST(n),                                      \
+ 		GPIO_PERIPH_BASE_DEFINE(n)                                                         \
+-		.flags = UTIL_AND(UTIL_OR(DT_INST_IRQ_HAS_IDX(n, 0), GPIO_HAS_SHARED_IRQ),         \
+-				  GPIO_INT_ENABLE),                                                \
++		.flags = UTIL_AND(GPIO_MCUX_HAS_IRQ(n), GPIO_INT_ENABLE),                          \
+ 		.clock_dev = COND_CODE_1(DT_INST_NODE_HAS_PROP(n, clocks),                         \
+ 			(DEVICE_DT_GET(DT_INST_CLOCKS_CTLR(n))), (NULL)),                          \
+ 		.clock_subsys = COND_CODE_1(DT_INST_NODE_HAS_PROP(n, clocks),                      \
