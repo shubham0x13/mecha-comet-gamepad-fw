@@ -46,6 +46,7 @@ west build -p -b mecha_comet_gamepad mecha-comet-gamepad-fw/app
 ```
 
 - Without the Pivot Pip or the left stick board, add `-S no-pivot-pip` or `-S no-left-stick`.
+- With a 1.65 V divider on ADS1115 AIN3, add `-S pivot-pip-ref` for finer Pivot Pip steps.
 - `west twister -T mecha-comet-gamepad-fw/app --integration` builds all of these, as CI does.
 
 To update the workspace, run `west patch clean`, then `west update`, then `west patch apply`.

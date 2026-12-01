@@ -1,0 +1,36 @@
+/*
+ * Copyright (c) 2026 Mecha Systems
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+
+/*
+ * For a gamepad with a 1.65 V divider (half of 3.3 V) on ADS1115 AIN3. The Pivot Pip is then
+ * read against AIN3 instead of GND, which leaves only the stick's few millivolts to measure:
+ * they fit the +-0.256 V range, with steps 8 times finer than the +-2.048 V range.
+ */
+
+&ads1115 {
+	/* X axis: AIN0 - AIN3 */
+	channel@0 {
+		zephyr,gain = "ADC_GAIN_8";
+		zephyr,vref-mv = <256>;
+		zephyr,differential;
+		zephyr,input-negative = <3>;
+		zephyr,resolution = <16>;
+	};
+
+	/* Y axis: AIN1 - AIN3 */
+	channel@1 {
+		zephyr,gain = "ADC_GAIN_8";
+		zephyr,vref-mv = <256>;
+		zephyr,differential;
+		zephyr,input-negative = <3>;
+		zephyr,resolution = <16>;
+	};
+};
+
+/* 8 times the steps, so the same deflection (about 5 mV) is full scale. */
+&pivot_pip {
+	full-scale = <640>;
+};

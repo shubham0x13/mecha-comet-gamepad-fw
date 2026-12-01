@@ -16,6 +16,8 @@ tests:
     extra_args: SNIPPET=no-pivot-pip
   app.no_left_stick:
     extra_args: SNIPPET=no-left-stick
+  app.pivot_pip_ref:
+    extra_args: SNIPPET=pivot-pip-ref
   app.usb_console:
     extra_args: SNIPPET=usb-console
   app.debug:
